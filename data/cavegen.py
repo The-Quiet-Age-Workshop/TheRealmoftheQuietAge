@@ -9,7 +9,7 @@ command line.
 
 from typing import Any
 
-import numpy as np
+import numpy as np  # type: ignore
 import scipy.signal  # type: ignore[import-untyped]
 from numpy.typing import NDArray
 

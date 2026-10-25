@@ -61,7 +61,7 @@ class Entity:
         clone.x = x
         clone.y = y
         clone.parent = gamemap
-        clone.name = eldimor_names.make_name()
+        if clone.name == "<Unnamed>":clone.name = clone.name = eldimor_names.make_name()
         gamemap.entities.add(clone)
         return clone
 

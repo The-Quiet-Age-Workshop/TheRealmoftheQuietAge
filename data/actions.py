@@ -148,7 +148,7 @@ class MeleeAction(ActionWithDirection):
         if not target:
             raise exceptions.Impossible("Nothing to attack.")
 
-        if self.engine.roll_dice(1, 20) != 1:
+        if (self.engine.roll_dice(1, 20) + self.entity.fighter.power) >= target.fighter.defense:
             damage = max(1, (self.entity.fighter.power - target.fighter.defense))
             attack_desc = f"{self.entity.name.capitalize()} attacks {target.name}"
 
@@ -164,7 +164,7 @@ class MeleeAction(ActionWithDirection):
                 target.fighter.hp -= damage
             else:
                 self.engine.message_log.add_message(
-                    f"{attack_desc} but does no damage.", attack_color
+                    f"{attack_desc} but missed.", attack_color
                 )
 
 
