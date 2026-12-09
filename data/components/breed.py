@@ -4,7 +4,6 @@ import random
 from typing import List, Optional, Tuple, TYPE_CHECKING
 
 import numpy as np  # type: ignore
-import tcod
 
 from components.base_component import BaseComponent
 

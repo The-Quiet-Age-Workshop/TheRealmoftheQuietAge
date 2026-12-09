@@ -103,6 +103,11 @@ class RectangularRoom:
         return center_x, center_y
 
     @property
+    def outer(self) -> Tuple[slice, slice]:
+        """Return the outer area of this room as a 2D array index."""
+        return slice(self.x1, self.x2 + 1), slice(self.y1, self.y2 + 1)
+
+    @property
     def inner(self) -> Tuple[slice, slice]:
         """Return the inner area of this room as a 2D array index."""
         return slice(self.x1 + 1, self.x2), slice(self.y1 + 1, self.y2)
@@ -190,22 +195,22 @@ def generate_dungeon(
         if any(new_room.intersects(other_room) for other_room in rooms):
             continue  # This room intersects, so go to the next attempt.
         # If there are no intersections then the room is valid.
-
+        # Replace dirt walls with stone per room
+        existing_dirt_walls = (dungeon.tiles[new_room.outer] == tile_types.wall_dirt)
+        dungeon.tiles[new_room.outer][existing_dirt_walls] = tile_types.wall_stone
         # Dig out this rooms inner area.
-        dungeon.tiles[new_room.inner] = tile_types.floor
-
+        dungeon.tiles[new_room.inner] = tile_types.floor_stone
         if len(rooms) == 0:
             # The first room, where the player starts.
             player.place(*new_room.center, dungeon)
         else:  # All rooms after the first.
             # Dig out a tunnel between this room and the previous one.
             for x, y in tunnel_between(rooms[-1].center, new_room.center):
-                dungeon.tiles[x, y] = tile_types.floor
+                dungeon.tiles[x, y] = tile_types.floor_dirt
 
             center_of_last_room = new_room.center
 
         place_entities(new_room, dungeon, engine.game_world.current_floor)
-
         dungeon.tiles[center_of_last_room] = tile_types.down_stairs
         dungeon.downstairs_location = center_of_last_room
 

@@ -36,21 +36,45 @@ def new_tile(
 # SHROUD represents unexplored, unseen tiles
 SHROUD = np.array((ord(" "), (255, 255, 255), (0, 0, 0)), dtype=graphic_dt)
 
-floor = new_tile(
-    walkable=True,
-    transparent=True,
-    dark=(ord("."), (50, 50, 50), (0, 0, 0)),
-    light=(ord("."), (100, 100, 100), (0, 0, 0)),
-)
-wall = new_tile(
-    walkable=False,
-    transparent=False,
-    dark=(ord("#"), (50, 50, 50), (0, 0, 0)),
-    light=(ord("#"), (100, 100, 100), (0, 0, 0)),
-)
 down_stairs = new_tile(
     walkable=True,
     transparent=True,
     dark=(ord(">"), (50, 50, 50), (0, 0, 0)),
     light=(ord(">"), (100, 100, 100), (0, 0, 0)),
+)
+floor_dirt = new_tile(
+    walkable=True,
+    transparent=True,
+    dark=(ord("."), (50, 25, 25), (0, 0, 0)),
+    light=(ord("."), (100, 75, 75), (0, 0, 0)),
+)
+floor_stone = new_tile(
+    walkable=True,
+    transparent=True,
+    dark=(ord("."), (50, 50, 50), (0, 0, 0)),
+    light=(ord("."), (100, 100, 100), (0, 0, 0)),
+)
+wall_dirt = new_tile(
+    walkable=False,
+    transparent=False,
+    dark=(ord("#"), (50, 25, 25), (0, 0, 0)),
+    light=(ord("#"), (100, 75, 75), (0, 0, 0)),
+)
+wall_stone = new_tile(
+    walkable=False,
+    transparent=False,
+    dark=(ord("#"), (50, 50, 50), (0, 0, 0)),
+    light=(ord("#"), (100, 100, 100), (0, 0, 0)),
+)
+water_deep = new_tile(
+    walkable=False,
+    transparent=True,
+    dark=(ord("~"), (50, 50, 0), (0, 0, 0)),
+    light=(ord("~"), (100, 100, 0), (0, 0, 0)),
+)
+water_shallow = new_tile(
+    walkable=True,
+    transparent=True,
+    dark=(ord("~"), (0, 50, 50), (0, 0, 0)),
+    light=(ord("~"), (0, 100, 100), (0, 0, 0)),
 )
