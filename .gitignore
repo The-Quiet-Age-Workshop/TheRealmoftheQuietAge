@@ -13,5 +13,7 @@ __pycache__
 # Python virtual environment
 venv
 
+myenv
+
 # Saved games
 *.sav
