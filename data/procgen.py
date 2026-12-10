@@ -154,12 +154,15 @@ class WaterRoom:
     def __init__(self):
         WIDTH, HEIGHT = 30, 10
         INITIAL_CHANCE = 0.45  # Initial shallow chance.
+        WIDTH, HEIGHT = 60, 20
+        INITIAL_CHANCE = 0.45  # Initial wall chance.
         CONVOLVE_STEPS = 4
         # 0: wall, 1: floor
         tiles: NDArray[np.bool_] = np.random.random((HEIGHT, WIDTH)) > INITIAL_CHANCE
         for _ in range(CONVOLVE_STEPS):
             tiles = convolve(tiles)
             tiles[[0, -1], :] = 0  # Ensure shallow surroundings.
+            tiles[[0, -1], :] = 0  # Ensure surrounding wall.
             tiles[:, [0, -1]] = 0
 
 def place_entities(room: RectangularRoom, dungeon: GameMap, floor_number: int,) -> None:
