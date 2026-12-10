@@ -8,7 +8,11 @@ import tcod
 import entity_factories
 from game_map import GameMap
 import tile_types
+from typing import Any
 
+import numpy as np  # type: ignore
+import scipy.signal  # type: ignore[import-untyped]
+from numpy.typing import NDArray
 
 if TYPE_CHECKING:
     from engine import Engine
@@ -88,6 +92,19 @@ def get_entities_at_random(
 
     return chosen_entities
 
+def convolve(tiles: NDArray[Any], wall_rule: int = 5) -> NDArray[np.bool_]:
+    """Return the next step of the cave generation algorithm.
+
+    `tiles` is the input array. (0: wall, 1: floor)
+
+    If the 3x3 area around a tile (including itself) has `wall_rule` number of
+    walls then the tile will become a wall.
+    """
+    # Use convolve2d, the 2nd input is a 3x3 ones array.
+    neighbors: NDArray[Any] = scipy.signal.convolve2d(tiles == 0, [[1, 1, 1], [1, 1, 1], [1, 1, 1]], "same")
+    next_tiles: NDArray[np.bool_] = neighbors < wall_rule  # Apply the wall rule.
+    return next_tiles
+
 class RectangularRoom:
     def __init__(self, x: int, y: int, width: int, height: int):
         self.x1 = x
@@ -121,6 +138,29 @@ class RectangularRoom:
             and self.y2 >= other.y1
         )
 
+class CaveRoom:
+    def __init__(self):
+        WIDTH, HEIGHT = 60, 20
+        INITIAL_CHANCE = 0.45  # Initial wall chance.
+        CONVOLVE_STEPS = 4
+        # 0: wall, 1: floor
+        tiles: NDArray[np.bool_] = np.random.random((HEIGHT, WIDTH)) > INITIAL_CHANCE
+        for _ in range(CONVOLVE_STEPS):
+            tiles = convolve(tiles)
+            tiles[[0, -1], :] = 0  # Ensure surrounding wall.
+            tiles[:, [0, -1]] = 0
+
+class WaterRoom:
+    def __init__(self):
+        WIDTH, HEIGHT = 30, 10
+        INITIAL_CHANCE = 0.45  # Initial shallow chance.
+        CONVOLVE_STEPS = 4
+        # 0: wall, 1: floor
+        tiles: NDArray[np.bool_] = np.random.random((HEIGHT, WIDTH)) > INITIAL_CHANCE
+        for _ in range(CONVOLVE_STEPS):
+            tiles = convolve(tiles)
+            tiles[[0, -1], :] = 0  # Ensure shallow surroundings.
+            tiles[:, [0, -1]] = 0
 
 def place_entities(room: RectangularRoom, dungeon: GameMap, floor_number: int,) -> None:
     number_of_monsters = random.randint(
@@ -178,6 +218,8 @@ def generate_dungeon(
     dungeon = GameMap(engine, map_width, map_height, entities=[player])
 
     rooms: List[RectangularRoom] = []
+    caves: List[CaveRoom] = []
+    flooding: List[WaterRoom] = []
 
     center_of_last_room = (0, 0)
 
@@ -190,6 +232,10 @@ def generate_dungeon(
 
         # "RectangularRoom" class makes rectangles easier to work with
         new_room = RectangularRoom(x, y, room_width, room_height)
+        # "CaveRoom" generator class
+        new_cave = CaveRoom()
+        # "WaterRoom" generator class
+        new_floods = WaterRoom()
 
         # Run through the other rooms and see if they intersect with this one.
         if any(new_room.intersects(other_room) for other_room in rooms):
@@ -216,5 +262,7 @@ def generate_dungeon(
 
         # Finally, append the new room to the list.
         rooms.append(new_room)
+        caves.append(new_cave)
+        flooding.append(new_floods)
 
     return dungeon

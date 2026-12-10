@@ -113,12 +113,9 @@ class GameWorld:
         current_floor: int = 0
     ):
         self.engine = engine
-
         self.map_width = map_width
         self.map_height = map_height
-
         self.max_rooms = max_rooms
-
         self.room_min_size = room_min_size
         self.room_max_size = room_max_size
 
