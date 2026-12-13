@@ -1,4 +1,5 @@
 from components.ai import HostileEnemy
+from components.ai import FrightenedEnemy
 from components.breed import Breed
 from components import consumable, equippable
 from components.equipment import Equipment
@@ -24,7 +25,7 @@ bulverfijal = Actor(
     char="B",
     color=(50, 100, 0),
     name="Temperate Bul",
-    ai_cls=HostileEnemy,
+    ai_cls=FrightenedEnemy,
     breed=Breed,
     equipment=Equipment(),
     fighter=Fighter(food=100, hp=15, mana=2, sleep=100, thirst=100, base_defense=0, base_power=8),
@@ -36,7 +37,7 @@ bulverkal = Actor(
     char="B",
     color=(100, 100, 100),
     name="Arctic Bul",
-    ai_cls=HostileEnemy,
+    ai_cls=FrightenedEnemy,
     breed=Breed,
     equipment=Equipment(),
     fighter=Fighter(food=100, hp=20, mana=2, sleep=100, thirst=100, base_defense=0, base_power=9),
@@ -48,7 +49,7 @@ bulverpura = Actor(
     char="B",
     color=(50, 50, 0),
     name="Arid Bul",
-    ai_cls=HostileEnemy,
+    ai_cls=FrightenedEnemy,
     breed=Breed,
     equipment=Equipment(),
     fighter=Fighter(food=100, hp=15, mana=2, sleep=100, thirst=100, base_defense=0, base_power=8),
@@ -60,7 +61,7 @@ bulverjuln = Actor(
     char="B",
     color=(0, 100, 0),
     name="Tropical Bul",
-    ai_cls=HostileEnemy,
+    ai_cls=FrightenedEnemy,
     breed=Breed,
     equipment=Equipment(),
     fighter=Fighter(food=100, hp=10, mana=2, sleep=100, thirst=100, base_defense=0, base_power=7),

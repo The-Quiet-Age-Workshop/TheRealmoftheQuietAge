@@ -2,6 +2,7 @@
 import traceback
 
 import tcod
+import libtcodpy
 
 import color
 import exceptions
@@ -33,7 +34,7 @@ def main() -> None:
         title="The Realm of the Quiet Age",
         vsync=True,
     ) as context:
-        root_console = tcod.Console(screen_width, screen_height, order="F")
+        root_console = tcod.console.Console(screen_width, screen_height, order="F")
         try:
             while True:
                 root_console.clear()
