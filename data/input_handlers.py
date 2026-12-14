@@ -190,6 +190,50 @@ class AskUserEventHandler(EventHandler):
         """
         return MainGameEventHandler(self.engine)
 
+class HelpScreenEventHandler(AskUserEventHandler):
+    TITLE = "Help Screen"
+
+    def on_render(self, console: tcod.console.Console) -> None:
+        super().on_render(console)
+
+        if self.engine.player.x <= 30:
+            x = 40
+        else:
+            x = 0
+
+        y = 0
+
+        width = len(self.TITLE) + 4
+
+        console.draw_frame(
+            x=x,
+            y=y,
+            width=35,
+            height=8,
+            title=self.TITLE,
+            clear=True,
+            fg=(255, 255, 255),
+            bg=(0, 0, 0),
+        )
+
+        console.print(
+            x=x + 1, y=y + 1, string=f"Movement:"
+        )
+        console.print(
+            x=x + 1, y=y + 2, string=f"Letters: A, Q, W, E, D, S, C, Z"
+        )
+        console.print(
+            x=x + 1, y=y + 3, string=f"Arrow Keys: up, left, down, right"
+        )
+        console.print(
+            x=x + 1, y=y + 4, string=f"Numpad: 1, 2, 3, 4, 5, 6, 7, 8, 9"
+        )
+        console.print(
+            x=x + 1, y=y + 5, string=f"Submenus:"
+        )
+        console.print(
+            x=x + 1, y=y + 6, string=f"H, I, L, T"
+        )
 
 class CharacterScreenEventHandler(AskUserEventHandler):
     TITLE = "Character Information"
@@ -554,10 +598,12 @@ class MainGameEventHandler(EventHandler):
 
         elif key == tcod.event.KeySym.I:
             return InventoryActivateHandler(self.engine)
-        elif key == tcod.event.KeySym.D:
+        elif key == tcod.event.KeySym.T:
             return InventoryDropHandler(self.engine)
-        elif key == tcod.event.KeySym.C:
+        elif key == tcod.event.KeySym.X:
             return CharacterScreenEventHandler(self.engine)
+        elif key == tcod.event.KeySym.H:
+            return HelpScreenEventHandler(self.engine)
         elif key == tcod.event.KeySym.SLASH:
             return LookHandler(self.engine)
 

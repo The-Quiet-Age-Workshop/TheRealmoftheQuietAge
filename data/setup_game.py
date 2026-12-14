@@ -76,6 +76,97 @@ def load_game(filename: str) -> Engine:
     assert isinstance(engine, Engine)
     return engine
 
+class LoadGameMenu(input_handlers.BaseEventHandler):
+    """Handle the load game menu rendering and input."""
+
+    def on_render(self, console: tcod.console.Console) -> None:
+        """Render the load game menu on a background image."""
+        console.draw_semigraphics(background_image, 0, 0)
+
+        console.print(
+            console.width // 2,
+            console.height // 2 - 4,
+            "Load Game",
+            fg=color.menu_title,
+            alignment=libtcodpy.CENTER,
+        )
+
+        menu_width = 24
+        for i, text in enumerate(
+            ["[N] Load Dungeon", "[Q] Back"]
+        ):
+            console.print(
+                console.width // 2,
+                console.height // 2 - 2 + i,
+                text.ljust(menu_width),
+                fg=color.menu_text,
+                bg=color.black,
+                alignment=libtcodpy.CENTER,
+                bg_blend=libtcodpy.BKGND_ALPHA(64),
+            )
+
+    def ev_keydown(
+            self, event: tcod.event.KeyDown
+        ) -> Optional[input_handlers.BaseEventHandler]:
+        if event.sym == tcod.event.KeySym.N:
+            try:
+                return input_handlers.MainGameEventHandler(load_game("savegame.sav"))
+            except FileNotFoundError:
+                return input_handlers.PopupMessage(self, "No saved game to load.")
+            except Exception as exc:
+                traceback.print_exc()  # Print to stderr.
+                return input_handlers.PopupMessage(self, f"Failed to load save:\n{exc}")
+        elif event.sym in (tcod.event.KeySym.Q, tcod.event.KeySym.ESCAPE):
+            try:
+                return MainMenu()
+            except Exception as exc:
+                traceback.print_exc()  # Print to stderr.
+                return input_handlers.PopupMessage(self, f"Failed to load menu:\n{exc}")
+
+        return None
+
+class NewGameMenu(input_handlers.BaseEventHandler):
+    """Handle the new game menu rendering and input."""
+
+    def on_render(self, console: tcod.console.Console) -> None:
+        """Render the new game menu on a background image."""
+        console.draw_semigraphics(background_image, 0, 0)
+
+        console.print(
+            console.width // 2,
+            console.height // 2 - 4,
+            "New Game",
+            fg=color.menu_title,
+            alignment=libtcodpy.CENTER,
+        )
+
+        menu_width = 24
+        for i, text in enumerate(
+            ["[N] New Dungeon", "[Q] Back"]
+        ):
+            console.print(
+                console.width // 2,
+                console.height // 2 - 2 + i,
+                text.ljust(menu_width),
+                fg=color.menu_text,
+                bg=color.black,
+                alignment=libtcodpy.CENTER,
+                bg_blend=libtcodpy.BKGND_ALPHA(64),
+            )
+
+    def ev_keydown(
+            self, event: tcod.event.KeyDown
+        ) -> Optional[input_handlers.BaseEventHandler]:
+        if event.sym == tcod.event.KeySym.N:
+            return input_handlers.MainGameEventHandler(new_game())
+        elif event.sym in (tcod.event.KeySym.Q, tcod.event.KeySym.ESCAPE):
+            try:
+                return MainMenu()
+            except Exception as exc:
+                traceback.print_exc()  # Print to stderr.
+                return input_handlers.PopupMessage(self, f"Failed to load menu:\n{exc}")
+
+        return None
 
 class MainMenu(input_handlers.BaseEventHandler):
     """Handle the main menu rendering and input."""
@@ -120,13 +211,15 @@ class MainMenu(input_handlers.BaseEventHandler):
             raise SystemExit()
         elif event.sym == tcod.event.KeySym.C:
             try:
-                return input_handlers.MainGameEventHandler(load_game("savegame.sav"))
-            except FileNotFoundError:
-                return input_handlers.PopupMessage(self, "No saved game to load.")
+                return LoadGameMenu()
             except Exception as exc:
                 traceback.print_exc()  # Print to stderr.
-                return input_handlers.PopupMessage(self, f"Failed to load save:\n{exc}")
+                return input_handlers.PopupMessage(self, f"Failed to load menu:\n{exc}")
         elif event.sym == tcod.event.KeySym.N:
-            return input_handlers.MainGameEventHandler(new_game())
+            try:
+                return NewGameMenu()
+            except Exception as exc:
+                traceback.print_exc()  # Print to stderr.
+                return input_handlers.PopupMessage(self, f"Failed to load menu:\n{exc}")
 
         return None
