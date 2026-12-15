@@ -604,7 +604,7 @@ class MainGameEventHandler(EventHandler):
             return CharacterScreenEventHandler(self.engine)
         elif key == tcod.event.KeySym.H:
             return HelpScreenEventHandler(self.engine)
-        elif key == tcod.event.KeySym.SLASH:
+        elif key == tcod.event.KeySym.L:
             return LookHandler(self.engine)
 
         # No valid key was pressed
